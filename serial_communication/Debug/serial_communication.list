@@ -1,0 +1,573 @@
+
+serial_communication.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000188  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000304  08000188  08000188  00001188  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000028  0800048c  0800048c  0000148c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.extab    00000000  080004b4  080004b4  000014bc  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  080004b4  080004b4  000014bc  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  080004b4  080004bc  000014bc  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  080004b4  080004b4  000014b4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  080004b8  080004b8  000014b8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000000  20000000  20000000  000014bc  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .ccmram       00000000  10000000  10000000  000014bc  2**0
+                  CONTENTS
+ 10 .bss          0000001c  20000000  20000000  00002000  2**2
+                  ALLOC
+ 11 ._user_heap_stack 00000604  2000001c  2000001c  00002000  2**0
+                  ALLOC
+ 12 .ARM.attributes 00000030  00000000  00000000  000014bc  2**0
+                  CONTENTS, READONLY
+ 13 .debug_info   00000397  00000000  00000000  000014ec  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_abbrev 00000191  00000000  00000000  00001883  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_aranges 00000068  00000000  00000000  00001a18  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_rnglists 00000045  00000000  00000000  00001a80  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_macro  00001031  00000000  00000000  00001ac5  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_line   00000607  00000000  00000000  00002af6  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .debug_str    00004092  00000000  00000000  000030fd  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 20 .comment      00000043  00000000  00000000  0000718f  2**0
+                  CONTENTS, READONLY
+ 21 .debug_frame  000000ec  00000000  00000000  000071d4  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_line_str 0000006e  00000000  00000000  000072c0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000188 <__do_global_dtors_aux>:
+ 8000188:	b510      	push	{r4, lr}
+ 800018a:	4c05      	ldr	r4, [pc, #20]	@ (80001a0 <__do_global_dtors_aux+0x18>)
+ 800018c:	7823      	ldrb	r3, [r4, #0]
+ 800018e:	b933      	cbnz	r3, 800019e <__do_global_dtors_aux+0x16>
+ 8000190:	4b04      	ldr	r3, [pc, #16]	@ (80001a4 <__do_global_dtors_aux+0x1c>)
+ 8000192:	b113      	cbz	r3, 800019a <__do_global_dtors_aux+0x12>
+ 8000194:	4804      	ldr	r0, [pc, #16]	@ (80001a8 <__do_global_dtors_aux+0x20>)
+ 8000196:	f3af 8000 	nop.w
+ 800019a:	2301      	movs	r3, #1
+ 800019c:	7023      	strb	r3, [r4, #0]
+ 800019e:	bd10      	pop	{r4, pc}
+ 80001a0:	20000000 	.word	0x20000000
+ 80001a4:	00000000 	.word	0x00000000
+ 80001a8:	08000474 	.word	0x08000474
+
+080001ac <frame_dummy>:
+ 80001ac:	b508      	push	{r3, lr}
+ 80001ae:	4b03      	ldr	r3, [pc, #12]	@ (80001bc <frame_dummy+0x10>)
+ 80001b0:	b11b      	cbz	r3, 80001ba <frame_dummy+0xe>
+ 80001b2:	4903      	ldr	r1, [pc, #12]	@ (80001c0 <frame_dummy+0x14>)
+ 80001b4:	4803      	ldr	r0, [pc, #12]	@ (80001c4 <frame_dummy+0x18>)
+ 80001b6:	f3af 8000 	nop.w
+ 80001ba:	bd08      	pop	{r3, pc}
+ 80001bc:	00000000 	.word	0x00000000
+ 80001c0:	20000004 	.word	0x20000004
+ 80001c4:	08000474 	.word	0x08000474
+
+080001c8 <usart2_gonder_karakter>:
+
+/* ============================================================
+ * UART: Tek karakter gonderme
+ * ============================================================ */
+void usart2_gonder_karakter(char c)
+{
+ 80001c8:	b480      	push	{r7}
+ 80001ca:	b083      	sub	sp, #12
+ 80001cc:	af00      	add	r7, sp, #0
+ 80001ce:	4603      	mov	r3, r0
+ 80001d0:	71fb      	strb	r3, [r7, #7]
+    while (!(USART2->SR & USART_SR_TXE)) {
+ 80001d2:	bf00      	nop
+ 80001d4:	4b07      	ldr	r3, [pc, #28]	@ (80001f4 <usart2_gonder_karakter+0x2c>)
+ 80001d6:	681b      	ldr	r3, [r3, #0]
+ 80001d8:	f003 0380 	and.w	r3, r3, #128	@ 0x80
+ 80001dc:	2b00      	cmp	r3, #0
+ 80001de:	d0f9      	beq.n	80001d4 <usart2_gonder_karakter+0xc>
+        /* TXE = 1 olana kadar bekle */
+    }
+    USART2->DR = c;
+ 80001e0:	4a04      	ldr	r2, [pc, #16]	@ (80001f4 <usart2_gonder_karakter+0x2c>)
+ 80001e2:	79fb      	ldrb	r3, [r7, #7]
+ 80001e4:	6053      	str	r3, [r2, #4]
+}
+ 80001e6:	bf00      	nop
+ 80001e8:	370c      	adds	r7, #12
+ 80001ea:	46bd      	mov	sp, r7
+ 80001ec:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80001f0:	4770      	bx	lr
+ 80001f2:	bf00      	nop
+ 80001f4:	40004400 	.word	0x40004400
+
+080001f8 <usart2_gonder_metin>:
+
+/* ============================================================
+ * UART: Null-terminated string gonderme
+ * ============================================================ */
+void usart2_gonder_metin(const char *metin)
+{
+ 80001f8:	b580      	push	{r7, lr}
+ 80001fa:	b082      	sub	sp, #8
+ 80001fc:	af00      	add	r7, sp, #0
+ 80001fe:	6078      	str	r0, [r7, #4]
+    while (*metin != '\0') {
+ 8000200:	e007      	b.n	8000212 <usart2_gonder_metin+0x1a>
+        usart2_gonder_karakter(*metin);
+ 8000202:	687b      	ldr	r3, [r7, #4]
+ 8000204:	781b      	ldrb	r3, [r3, #0]
+ 8000206:	4618      	mov	r0, r3
+ 8000208:	f7ff ffde 	bl	80001c8 <usart2_gonder_karakter>
+        metin++;
+ 800020c:	687b      	ldr	r3, [r7, #4]
+ 800020e:	3301      	adds	r3, #1
+ 8000210:	607b      	str	r3, [r7, #4]
+    while (*metin != '\0') {
+ 8000212:	687b      	ldr	r3, [r7, #4]
+ 8000214:	781b      	ldrb	r3, [r3, #0]
+ 8000216:	2b00      	cmp	r3, #0
+ 8000218:	d1f3      	bne.n	8000202 <usart2_gonder_metin+0xa>
+    }
+}
+ 800021a:	bf00      	nop
+ 800021c:	bf00      	nop
+ 800021e:	3708      	adds	r7, #8
+ 8000220:	46bd      	mov	sp, r7
+ 8000222:	bd80      	pop	{r7, pc}
+
+08000224 <buton_yeni_basildi_mi>:
+
+/* ============================================================
+ * Buton okuma + kenar algilama (edge detection)
+ * ============================================================ */
+uint8_t buton_yeni_basildi_mi(uint8_t *last_toggle)
+{
+ 8000224:	b480      	push	{r7}
+ 8000226:	b085      	sub	sp, #20
+ 8000228:	af00      	add	r7, sp, #0
+ 800022a:	6078      	str	r0, [r7, #4]
+    uint8_t toggle = (GPIOA->IDR & (1UL << PUSH_BUTTON)) ? 1 : 0;
+ 800022c:	4b0f      	ldr	r3, [pc, #60]	@ (800026c <buton_yeni_basildi_mi+0x48>)
+ 800022e:	691b      	ldr	r3, [r3, #16]
+ 8000230:	f003 0301 	and.w	r3, r3, #1
+ 8000234:	2b00      	cmp	r3, #0
+ 8000236:	bf14      	ite	ne
+ 8000238:	2301      	movne	r3, #1
+ 800023a:	2300      	moveq	r3, #0
+ 800023c:	b2db      	uxtb	r3, r3
+ 800023e:	73fb      	strb	r3, [r7, #15]
+    uint8_t yeni_basildi = (toggle == 1 && *last_toggle == 0);
+ 8000240:	7bfb      	ldrb	r3, [r7, #15]
+ 8000242:	2b01      	cmp	r3, #1
+ 8000244:	d105      	bne.n	8000252 <buton_yeni_basildi_mi+0x2e>
+ 8000246:	687b      	ldr	r3, [r7, #4]
+ 8000248:	781b      	ldrb	r3, [r3, #0]
+ 800024a:	2b00      	cmp	r3, #0
+ 800024c:	d101      	bne.n	8000252 <buton_yeni_basildi_mi+0x2e>
+ 800024e:	2301      	movs	r3, #1
+ 8000250:	e000      	b.n	8000254 <buton_yeni_basildi_mi+0x30>
+ 8000252:	2300      	movs	r3, #0
+ 8000254:	73bb      	strb	r3, [r7, #14]
+    *last_toggle = toggle;
+ 8000256:	687b      	ldr	r3, [r7, #4]
+ 8000258:	7bfa      	ldrb	r2, [r7, #15]
+ 800025a:	701a      	strb	r2, [r3, #0]
+    return yeni_basildi;
+ 800025c:	7bbb      	ldrb	r3, [r7, #14]
+}
+ 800025e:	4618      	mov	r0, r3
+ 8000260:	3714      	adds	r7, #20
+ 8000262:	46bd      	mov	sp, r7
+ 8000264:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000268:	4770      	bx	lr
+ 800026a:	bf00      	nop
+ 800026c:	40020000 	.word	0x40020000
+
+08000270 <main>:
+
+int main(void)
+{
+ 8000270:	b580      	push	{r7, lr}
+ 8000272:	b082      	sub	sp, #8
+ 8000274:	af00      	add	r7, sp, #0
+    /* ------------------------------------------------------
+     * 1. RCC: Saatleri ac
+     * ------------------------------------------------------ */
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;    /* LED icin GPIOD */
+ 8000276:	4b51      	ldr	r3, [pc, #324]	@ (80003bc <main+0x14c>)
+ 8000278:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 800027a:	4a50      	ldr	r2, [pc, #320]	@ (80003bc <main+0x14c>)
+ 800027c:	f043 0308 	orr.w	r3, r3, #8
+ 8000280:	6313      	str	r3, [r2, #48]	@ 0x30
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;    /* Buton + UART pinleri icin GPIOA */
+ 8000282:	4b4e      	ldr	r3, [pc, #312]	@ (80003bc <main+0x14c>)
+ 8000284:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000286:	4a4d      	ldr	r2, [pc, #308]	@ (80003bc <main+0x14c>)
+ 8000288:	f043 0301 	orr.w	r3, r3, #1
+ 800028c:	6313      	str	r3, [r2, #48]	@ 0x30
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;   /* USART2'nin kendisi */
+ 800028e:	4b4b      	ldr	r3, [pc, #300]	@ (80003bc <main+0x14c>)
+ 8000290:	6c1b      	ldr	r3, [r3, #64]	@ 0x40
+ 8000292:	4a4a      	ldr	r2, [pc, #296]	@ (80003bc <main+0x14c>)
+ 8000294:	f443 3300 	orr.w	r3, r3, #131072	@ 0x20000
+ 8000298:	6413      	str	r3, [r2, #64]	@ 0x40
+
+    /* ------------------------------------------------------
+     * 2. GPIOD: LED (PD12) - Output modu
+     * ------------------------------------------------------ */
+    GPIOD->MODER &= ~(0b11UL << (LED_PIN_GREEN * 2));
+ 800029a:	4b49      	ldr	r3, [pc, #292]	@ (80003c0 <main+0x150>)
+ 800029c:	681b      	ldr	r3, [r3, #0]
+ 800029e:	4a48      	ldr	r2, [pc, #288]	@ (80003c0 <main+0x150>)
+ 80002a0:	f023 7340 	bic.w	r3, r3, #50331648	@ 0x3000000
+ 80002a4:	6013      	str	r3, [r2, #0]
+    GPIOD->MODER |=  (0b01UL << (LED_PIN_GREEN * 2));
+ 80002a6:	4b46      	ldr	r3, [pc, #280]	@ (80003c0 <main+0x150>)
+ 80002a8:	681b      	ldr	r3, [r3, #0]
+ 80002aa:	4a45      	ldr	r2, [pc, #276]	@ (80003c0 <main+0x150>)
+ 80002ac:	f043 7380 	orr.w	r3, r3, #16777216	@ 0x1000000
+ 80002b0:	6013      	str	r3, [r2, #0]
+
+    /* ------------------------------------------------------
+     * 3. GPIOA: Buton (PA0) - Input modu + Pull-down
+     * ------------------------------------------------------ */
+    GPIOA->MODER &= ~(0b11UL << (PUSH_BUTTON * 2));   /* Input (00) */
+ 80002b2:	4b44      	ldr	r3, [pc, #272]	@ (80003c4 <main+0x154>)
+ 80002b4:	681b      	ldr	r3, [r3, #0]
+ 80002b6:	4a43      	ldr	r2, [pc, #268]	@ (80003c4 <main+0x154>)
+ 80002b8:	f023 0303 	bic.w	r3, r3, #3
+ 80002bc:	6013      	str	r3, [r2, #0]
+    GPIOA->PUPDR &= ~(0b11UL << (PUSH_BUTTON * 2));
+ 80002be:	4b41      	ldr	r3, [pc, #260]	@ (80003c4 <main+0x154>)
+ 80002c0:	68db      	ldr	r3, [r3, #12]
+ 80002c2:	4a40      	ldr	r2, [pc, #256]	@ (80003c4 <main+0x154>)
+ 80002c4:	f023 0303 	bic.w	r3, r3, #3
+ 80002c8:	60d3      	str	r3, [r2, #12]
+    GPIOA->PUPDR |=  (0b10UL << (PUSH_BUTTON * 2));   /* Pull-down */
+ 80002ca:	4b3e      	ldr	r3, [pc, #248]	@ (80003c4 <main+0x154>)
+ 80002cc:	68db      	ldr	r3, [r3, #12]
+ 80002ce:	4a3d      	ldr	r2, [pc, #244]	@ (80003c4 <main+0x154>)
+ 80002d0:	f043 0302 	orr.w	r3, r3, #2
+ 80002d4:	60d3      	str	r3, [r2, #12]
+
+    /* ------------------------------------------------------
+     * 4. GPIOA: USART2 pinleri (PA2=TX, PA3=RX) - Alternate Function
+     * ------------------------------------------------------ */
+    GPIOA->MODER &= ~(0b11UL << (USART2_TX_PIN * 2));
+ 80002d6:	4b3b      	ldr	r3, [pc, #236]	@ (80003c4 <main+0x154>)
+ 80002d8:	681b      	ldr	r3, [r3, #0]
+ 80002da:	4a3a      	ldr	r2, [pc, #232]	@ (80003c4 <main+0x154>)
+ 80002dc:	f023 0330 	bic.w	r3, r3, #48	@ 0x30
+ 80002e0:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0b10UL << (USART2_TX_PIN * 2));   /* AF modu */
+ 80002e2:	4b38      	ldr	r3, [pc, #224]	@ (80003c4 <main+0x154>)
+ 80002e4:	681b      	ldr	r3, [r3, #0]
+ 80002e6:	4a37      	ldr	r2, [pc, #220]	@ (80003c4 <main+0x154>)
+ 80002e8:	f043 0320 	orr.w	r3, r3, #32
+ 80002ec:	6013      	str	r3, [r2, #0]
+
+    GPIOA->MODER &= ~(0b11UL << (USART2_RX_PIN * 2));
+ 80002ee:	4b35      	ldr	r3, [pc, #212]	@ (80003c4 <main+0x154>)
+ 80002f0:	681b      	ldr	r3, [r3, #0]
+ 80002f2:	4a34      	ldr	r2, [pc, #208]	@ (80003c4 <main+0x154>)
+ 80002f4:	f023 03c0 	bic.w	r3, r3, #192	@ 0xc0
+ 80002f8:	6013      	str	r3, [r2, #0]
+    GPIOA->MODER |=  (0b10UL << (USART2_RX_PIN * 2));   /* AF modu */
+ 80002fa:	4b32      	ldr	r3, [pc, #200]	@ (80003c4 <main+0x154>)
+ 80002fc:	681b      	ldr	r3, [r3, #0]
+ 80002fe:	4a31      	ldr	r2, [pc, #196]	@ (80003c4 <main+0x154>)
+ 8000300:	f043 0380 	orr.w	r3, r3, #128	@ 0x80
+ 8000304:	6013      	str	r3, [r2, #0]
+
+    /* AF7 (USART2) sec -- PA2 ve PA3, ikisi de AFR[0] (pin 0-7 arasi) */
+    GPIOA->AFR[0] &= ~(0xFUL << (USART2_TX_PIN * 4));
+ 8000306:	4b2f      	ldr	r3, [pc, #188]	@ (80003c4 <main+0x154>)
+ 8000308:	6a1b      	ldr	r3, [r3, #32]
+ 800030a:	4a2e      	ldr	r2, [pc, #184]	@ (80003c4 <main+0x154>)
+ 800030c:	f423 6370 	bic.w	r3, r3, #3840	@ 0xf00
+ 8000310:	6213      	str	r3, [r2, #32]
+    GPIOA->AFR[0] |=  (0x7UL << (USART2_TX_PIN * 4));
+ 8000312:	4b2c      	ldr	r3, [pc, #176]	@ (80003c4 <main+0x154>)
+ 8000314:	6a1b      	ldr	r3, [r3, #32]
+ 8000316:	4a2b      	ldr	r2, [pc, #172]	@ (80003c4 <main+0x154>)
+ 8000318:	f443 63e0 	orr.w	r3, r3, #1792	@ 0x700
+ 800031c:	6213      	str	r3, [r2, #32]
+
+    GPIOA->AFR[0] &= ~(0xFUL << (USART2_RX_PIN * 4));
+ 800031e:	4b29      	ldr	r3, [pc, #164]	@ (80003c4 <main+0x154>)
+ 8000320:	6a1b      	ldr	r3, [r3, #32]
+ 8000322:	4a28      	ldr	r2, [pc, #160]	@ (80003c4 <main+0x154>)
+ 8000324:	f423 4370 	bic.w	r3, r3, #61440	@ 0xf000
+ 8000328:	6213      	str	r3, [r2, #32]
+    GPIOA->AFR[0] |=  (0x7UL << (USART2_RX_PIN * 4));
+ 800032a:	4b26      	ldr	r3, [pc, #152]	@ (80003c4 <main+0x154>)
+ 800032c:	6a1b      	ldr	r3, [r3, #32]
+ 800032e:	4a25      	ldr	r2, [pc, #148]	@ (80003c4 <main+0x154>)
+ 8000330:	f443 43e0 	orr.w	r3, r3, #28672	@ 0x7000
+ 8000334:	6213      	str	r3, [r2, #32]
+
+    /* ------------------------------------------------------
+     * 5. USART2: Baud rate + Ac
+     * ------------------------------------------------------ */
+    USART2->BRR = 1667;   /* 16 MHz APB1 icin, ~9600 baud */
+ 8000336:	4b24      	ldr	r3, [pc, #144]	@ (80003c8 <main+0x158>)
+ 8000338:	f240 6283 	movw	r2, #1667	@ 0x683
+ 800033c:	609a      	str	r2, [r3, #8]
+
+    USART2->CR1 |= USART_CR1_UE;   /* USART'i ac */
+ 800033e:	4b22      	ldr	r3, [pc, #136]	@ (80003c8 <main+0x158>)
+ 8000340:	68db      	ldr	r3, [r3, #12]
+ 8000342:	4a21      	ldr	r2, [pc, #132]	@ (80003c8 <main+0x158>)
+ 8000344:	f443 5300 	orr.w	r3, r3, #8192	@ 0x2000
+ 8000348:	60d3      	str	r3, [r2, #12]
+    USART2->CR1 |= USART_CR1_TE;   /* Gonderme ac */
+ 800034a:	4b1f      	ldr	r3, [pc, #124]	@ (80003c8 <main+0x158>)
+ 800034c:	68db      	ldr	r3, [r3, #12]
+ 800034e:	4a1e      	ldr	r2, [pc, #120]	@ (80003c8 <main+0x158>)
+ 8000350:	f043 0308 	orr.w	r3, r3, #8
+ 8000354:	60d3      	str	r3, [r2, #12]
+    USART2->CR1 |= USART_CR1_RE;   /* Alma ac (henuz kullanmiyoruz ama hazir olsun) */
+ 8000356:	4b1c      	ldr	r3, [pc, #112]	@ (80003c8 <main+0x158>)
+ 8000358:	68db      	ldr	r3, [r3, #12]
+ 800035a:	4a1b      	ldr	r2, [pc, #108]	@ (80003c8 <main+0x158>)
+ 800035c:	f043 0304 	orr.w	r3, r3, #4
+ 8000360:	60d3      	str	r3, [r2, #12]
+
+    /* ------------------------------------------------------
+     * 6. Ana degiskenler
+     * ------------------------------------------------------ */
+    uint8_t last_toggle = 0;
+ 8000362:	2300      	movs	r3, #0
+ 8000364:	71bb      	strb	r3, [r7, #6]
+    uint8_t key = 0;
+ 8000366:	2300      	movs	r3, #0
+ 8000368:	71fb      	strb	r3, [r7, #7]
+
+    usart2_gonder_metin("Baslatildi.\r\n");
+ 800036a:	4818      	ldr	r0, [pc, #96]	@ (80003cc <main+0x15c>)
+ 800036c:	f7ff ff44 	bl	80001f8 <usart2_gonder_metin>
+    /* ------------------------------------------------------
+     * 7. Ana dongu
+     * ------------------------------------------------------ */
+    for (;;)
+    {
+        if (buton_yeni_basildi_mi(&last_toggle)) {
+ 8000370:	1dbb      	adds	r3, r7, #6
+ 8000372:	4618      	mov	r0, r3
+ 8000374:	f7ff ff56 	bl	8000224 <buton_yeni_basildi_mi>
+ 8000378:	4603      	mov	r3, r0
+ 800037a:	2b00      	cmp	r3, #0
+ 800037c:	d0f8      	beq.n	8000370 <main+0x100>
+            key = !key;
+ 800037e:	79fb      	ldrb	r3, [r7, #7]
+ 8000380:	2b00      	cmp	r3, #0
+ 8000382:	bf0c      	ite	eq
+ 8000384:	2301      	moveq	r3, #1
+ 8000386:	2300      	movne	r3, #0
+ 8000388:	b2db      	uxtb	r3, r3
+ 800038a:	71fb      	strb	r3, [r7, #7]
+
+            if (key) {
+ 800038c:	79fb      	ldrb	r3, [r7, #7]
+ 800038e:	2b00      	cmp	r3, #0
+ 8000390:	d009      	beq.n	80003a6 <main+0x136>
+                GPIOD->ODR |= (1UL << LED_PIN_GREEN);
+ 8000392:	4b0b      	ldr	r3, [pc, #44]	@ (80003c0 <main+0x150>)
+ 8000394:	695b      	ldr	r3, [r3, #20]
+ 8000396:	4a0a      	ldr	r2, [pc, #40]	@ (80003c0 <main+0x150>)
+ 8000398:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 800039c:	6153      	str	r3, [r2, #20]
+                usart2_gonder_metin("LED yandi\r\n");
+ 800039e:	480c      	ldr	r0, [pc, #48]	@ (80003d0 <main+0x160>)
+ 80003a0:	f7ff ff2a 	bl	80001f8 <usart2_gonder_metin>
+ 80003a4:	e7e4      	b.n	8000370 <main+0x100>
+            } else {
+                GPIOD->ODR &= ~(1UL << LED_PIN_GREEN);
+ 80003a6:	4b06      	ldr	r3, [pc, #24]	@ (80003c0 <main+0x150>)
+ 80003a8:	695b      	ldr	r3, [r3, #20]
+ 80003aa:	4a05      	ldr	r2, [pc, #20]	@ (80003c0 <main+0x150>)
+ 80003ac:	f423 5380 	bic.w	r3, r3, #4096	@ 0x1000
+ 80003b0:	6153      	str	r3, [r2, #20]
+                usart2_gonder_metin("LED sondu\r\n");
+ 80003b2:	4808      	ldr	r0, [pc, #32]	@ (80003d4 <main+0x164>)
+ 80003b4:	f7ff ff20 	bl	80001f8 <usart2_gonder_metin>
+        if (buton_yeni_basildi_mi(&last_toggle)) {
+ 80003b8:	e7da      	b.n	8000370 <main+0x100>
+ 80003ba:	bf00      	nop
+ 80003bc:	40023800 	.word	0x40023800
+ 80003c0:	40020c00 	.word	0x40020c00
+ 80003c4:	40020000 	.word	0x40020000
+ 80003c8:	40004400 	.word	0x40004400
+ 80003cc:	0800048c 	.word	0x0800048c
+ 80003d0:	0800049c 	.word	0x0800049c
+ 80003d4:	080004a8 	.word	0x080004a8
+
+080003d8 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 80003d8:	480d      	ldr	r0, [pc, #52]	@ (8000410 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 80003da:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 80003dc:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 80003e0:	480c      	ldr	r0, [pc, #48]	@ (8000414 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 80003e2:	490d      	ldr	r1, [pc, #52]	@ (8000418 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 80003e4:	4a0d      	ldr	r2, [pc, #52]	@ (800041c <LoopForever+0xe>)
+  movs r3, #0
+ 80003e6:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 80003e8:	e002      	b.n	80003f0 <LoopCopyDataInit>
+
+080003ea <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 80003ea:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 80003ec:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 80003ee:	3304      	adds	r3, #4
+
+080003f0 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 80003f0:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 80003f2:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 80003f4:	d3f9      	bcc.n	80003ea <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 80003f6:	4a0a      	ldr	r2, [pc, #40]	@ (8000420 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 80003f8:	4c0a      	ldr	r4, [pc, #40]	@ (8000424 <LoopForever+0x16>)
+  movs r3, #0
+ 80003fa:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80003fc:	e001      	b.n	8000402 <LoopFillZerobss>
+
+080003fe <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80003fe:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000400:	3204      	adds	r2, #4
+
+08000402 <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 8000402:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 8000404:	d3fb      	bcc.n	80003fe <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 8000406:	f000 f811 	bl	800042c <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 800040a:	f7ff ff31 	bl	8000270 <main>
+
+0800040e <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 800040e:	e7fe      	b.n	800040e <LoopForever>
+  ldr   r0, =_estack
+ 8000410:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 8000414:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000418:	20000000 	.word	0x20000000
+  ldr r2, =_sidata
+ 800041c:	080004bc 	.word	0x080004bc
+  ldr r2, =_sbss
+ 8000420:	20000000 	.word	0x20000000
+  ldr r4, =_ebss
+ 8000424:	2000001c 	.word	0x2000001c
+
+08000428 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000428:	e7fe      	b.n	8000428 <ADC_IRQHandler>
+	...
+
+0800042c <__libc_init_array>:
+ 800042c:	b570      	push	{r4, r5, r6, lr}
+ 800042e:	4b0d      	ldr	r3, [pc, #52]	@ (8000464 <__libc_init_array+0x38>)
+ 8000430:	4d0d      	ldr	r5, [pc, #52]	@ (8000468 <__libc_init_array+0x3c>)
+ 8000432:	1b5b      	subs	r3, r3, r5
+ 8000434:	109c      	asrs	r4, r3, #2
+ 8000436:	2600      	movs	r6, #0
+ 8000438:	42a6      	cmp	r6, r4
+ 800043a:	d109      	bne.n	8000450 <__libc_init_array+0x24>
+ 800043c:	f000 f81a 	bl	8000474 <_init>
+ 8000440:	4d0a      	ldr	r5, [pc, #40]	@ (800046c <__libc_init_array+0x40>)
+ 8000442:	4b0b      	ldr	r3, [pc, #44]	@ (8000470 <__libc_init_array+0x44>)
+ 8000444:	1b5b      	subs	r3, r3, r5
+ 8000446:	109c      	asrs	r4, r3, #2
+ 8000448:	2600      	movs	r6, #0
+ 800044a:	42a6      	cmp	r6, r4
+ 800044c:	d105      	bne.n	800045a <__libc_init_array+0x2e>
+ 800044e:	bd70      	pop	{r4, r5, r6, pc}
+ 8000450:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000454:	4798      	blx	r3
+ 8000456:	3601      	adds	r6, #1
+ 8000458:	e7ee      	b.n	8000438 <__libc_init_array+0xc>
+ 800045a:	f855 3b04 	ldr.w	r3, [r5], #4
+ 800045e:	4798      	blx	r3
+ 8000460:	3601      	adds	r6, #1
+ 8000462:	e7f2      	b.n	800044a <__libc_init_array+0x1e>
+ 8000464:	080004b4 	.word	0x080004b4
+ 8000468:	080004b4 	.word	0x080004b4
+ 800046c:	080004b4 	.word	0x080004b4
+ 8000470:	080004b8 	.word	0x080004b8
+
+08000474 <_init>:
+ 8000474:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000476:	bf00      	nop
+ 8000478:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800047a:	bc08      	pop	{r3}
+ 800047c:	469e      	mov	lr, r3
+ 800047e:	4770      	bx	lr
+
+08000480 <_fini>:
+ 8000480:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000482:	bf00      	nop
+ 8000484:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000486:	bc08      	pop	{r3}
+ 8000488:	469e      	mov	lr, r3
+ 800048a:	4770      	bx	lr

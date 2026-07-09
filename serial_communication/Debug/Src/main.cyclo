@@ -1,0 +1,5 @@
+../Src/main.c:23:6:sleep	2
+../Src/main.c:33:6:usart2_gonder_karakter	2
+../Src/main.c:44:6:usart2_gonder_metin	2
+../Src/main.c:55:9:buton_yeni_basildi_mi	3
+../Src/main.c:63:5:main	3
